@@ -1,0 +1,5 @@
+# Laurus Group - https://laurusgroup.co.uk
+User-agent: *
+Allow: /
+
+Sitemap: https://laurusgroup.co.uk/sitemap.xml
