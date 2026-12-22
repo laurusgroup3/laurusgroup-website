@@ -1901,7 +1901,7 @@ h2 {
   color: rgba(255, 255, 255, 0.86);
   margin-top: 10px;
 }
-.section-products { padding-top: 0; }
+.section-after { padding-top: 0; }
 
 /* About section */
 .about { background: var(--white); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
