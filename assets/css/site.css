@@ -343,3 +343,14 @@ strong { font-weight: 650; }
   .hero, .dark, .footer { background: #fff !important; color: #000 !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Capability list and team record --------------------------------- */
+.caps { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; max-width: 60ch; border-top: 1px solid var(--line); }
+.caps li { padding: 11px 0 11px 20px; border-bottom: 1px solid var(--line); font-size: 0.97rem; font-weight: 550; position: relative; }
+.caps li::before { content: ""; position: absolute; left: 0; top: 1.25em; width: 10px; height: 1px; background: var(--bronze); }
+@media (max-width: 620px) { .caps { grid-template-columns: 1fr; } }
+.record { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--navy); border-bottom: 1px solid var(--line); max-width: 66ch; }
+.record div { padding: 18px 14px 18px 0; display: flex; flex-direction: column; gap: 4px; }
+.record dd { font-family: var(--display); font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1; color: var(--navy); }
+.record dt { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); line-height: 1.5; }
+@media (max-width: 620px) { .record { grid-template-columns: 1fr 1fr; } }
