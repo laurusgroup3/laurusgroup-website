@@ -1,0 +1,1942 @@
+:root {
+  --navy: #071a2f;
+  --navy-soft: #102844;
+  --navy-deep: #04101c;
+  --gold: #c9a227;
+  --gold-soft: #e6c766;
+  --white: #ffffff;
+  --light: #f5f3ee;
+  --text: #1f2933;
+  --text-muted: #55636f;
+  --hairline: rgba(7, 26, 47, 0.1);
+  --hairline-dark: rgba(255, 255, 255, 0.14);
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+body {
+  margin: 0;
+  max-width: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  background: var(--light);
+  line-height: 1.6;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.container {
+  width: min(1160px, 92%);
+  max-width: 100%;
+  margin: 0 auto;
+}
+.narrow { width: min(720px, 92%); }
+
+/* ==================================================
+   HEADER
+================================================== */
+.site-header {
+  background: var(--navy);
+  color: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.25);
+}
+/* .site-header must stay a positioned ancestor even where the mobile
+   override below drops "sticky" back to "relative" - the dropdown nav
+   panel (position: absolute; top: 100%) anchors to this element. */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  min-height: 88px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.brand-mark {
+  /* height-controlled, width: auto so the aspect ratio can never be
+     distorted. Sized for a confident brand presence at desktop (up to
+     74px tall) while staying balanced against the nav links. */
+  height: clamp(48px, 6vw, 74px);
+  width: auto;
+  flex-shrink: 0;
+}
+nav#site-nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+nav#site-nav a {
+  color: rgba(255, 255, 255, 0.86);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+nav#site-nav a:hover {
+  color: var(--gold-soft);
+  border-bottom-color: var(--gold);
+}
+
+.nav-toggle {
+  /* Neutralise native button chrome - Safari/iOS in particular can render
+     its own default button appearance (a light rounded/pill shape) through
+     custom styles unless appearance is explicitly reset. */
+  appearance: none;
+  -webkit-appearance: none;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.nav-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--white);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle.is-active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.is-active span:nth-child(2) { opacity: 0; }
+.nav-toggle.is-active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ==================================================
+   HERO
+================================================== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 55% 75% at 78% 45%, rgba(201, 162, 39, 0.10), transparent 70%),
+    linear-gradient(rgba(7,26,47,0.86), rgba(7,26,47,0.86)),
+    radial-gradient(circle at top right, #26476a, var(--navy));
+  color: var(--white);
+  padding: 96px 0 104px;
+}
+/* Faint LOS tree: a large, low-opacity brand mark set into the right of
+   the hero, fading out towards the text so it never competes with it.
+   Decorative only (aria-hidden, no tab stop). The container carries the
+   placement and the edge fades; ::before is the faint mark itself. */
+.hero-tree {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: max(-40px, calc((100vw - 1160px) / 2 - 60px));
+  width: min(560px, 46vw);
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%);
+  /* Fades in from the left (towards the text) and out at the base, so
+     the mark has no hard edges. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%), linear-gradient(to bottom, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, #000 38%), linear-gradient(to bottom, #000 86%, transparent 100%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.hero-tree::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../images/los-mark-560.webp") center / contain no-repeat;
+  opacity: 0.18;
+  filter: drop-shadow(0 0 38px rgba(201, 162, 39, 0.35));
+}
+@media (max-width: 1100px) {
+  .hero-tree { width: min(460px, 44vw); }
+}
+
+/* "System coming alive": soft warm light that appears only on the
+   tree's own lines (each layer is masked by the mark's transparency),
+   rising from the roots up the trunk, then into the left branches, the
+   right branches and the crown, ending with a faint pulse on the LOS
+   lettering. One 8s cycle shared by every layer keeps the sequence in
+   step; peaks stay low so the tree remains faint behind the text. */
+@property --rise {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 85%;
+}
+/* One masked group holds every glow layer: a separately masked layer
+   costs a full mask composite on every frame, so the layers inside are
+   plain and only the group carries the mark's mask. */
+.hero-tree-glow {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  -webkit-mask: url("../images/los-mark-560.webp") center / contain no-repeat;
+  mask: url("../images/los-mark-560.webp") center / contain no-repeat;
+}
+.glow-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: 8s ease-in-out infinite;
+  will-change: opacity;
+}
+.glow-trunk {
+  background: radial-gradient(ellipse 14.6% 17.7% at 50.1% var(--rise), rgba(255, 214, 120, 0.95), transparent 72%);
+  animation-name: hero-tree-trunk;
+}
+.glow-left {
+  background: radial-gradient(ellipse 23.3% 21.3% at 30.7% 32.7%, rgba(255, 214, 120, 0.9), transparent 72%);
+  animation-name: hero-tree-left;
+}
+.glow-right {
+  background: radial-gradient(ellipse 23.3% 21.3% at 69.5% 31%, rgba(255, 214, 120, 0.9), transparent 72%);
+  animation-name: hero-tree-right;
+}
+.glow-crown {
+  background: radial-gradient(ellipse 23.3% 15.9% at 50.1% 13.2%, rgba(255, 214, 120, 0.9), transparent 72%);
+  animation-name: hero-tree-crown;
+}
+.glow-letters {
+  background: radial-gradient(ellipse 29.1% 11.5% at 50.1% 62.8%, rgba(255, 214, 120, 0.85), transparent 75%);
+  animation-name: hero-tree-letters;
+}
+@keyframes hero-tree-trunk {
+  0%   { opacity: 0;    --rise: 85%; }
+  8%   { opacity: 0.30; }
+  30%  { opacity: 0.30; --rise: 38.9%; }
+  42%  { opacity: 0;    --rise: 35.4%; }
+  100% { opacity: 0;    --rise: 35.4%; }
+}
+@keyframes hero-tree-left {
+  0%, 24%   { opacity: 0; }
+  38%       { opacity: 0.24; }
+  52%, 100% { opacity: 0; }
+}
+@keyframes hero-tree-right {
+  0%, 30%   { opacity: 0; }
+  44%       { opacity: 0.24; }
+  58%, 100% { opacity: 0; }
+}
+@keyframes hero-tree-crown {
+  0%, 38%   { opacity: 0; }
+  54%       { opacity: 0.22; }
+  68%, 100% { opacity: 0; }
+}
+@keyframes hero-tree-letters {
+  0%, 62%   { opacity: 0; }
+  74%       { opacity: 0.16; }
+  86%, 100% { opacity: 0; }
+}
+/* LOS lettering and circuit roots. Same technique as above: every layer
+   is masked by the mark's own transparency, so light lands only on the
+   artwork's real pixels. Positions are measured from the mark
+   (los-mark-560.webp): the letters span x 30-72%, y 57-72%; the circuit
+   roots run from 73% down past the chip (89%).
+   - glow-letters-base: a steady, slightly brighter warmth on the letters.
+   - glow-letters-shimmer: a soft glint crossing the letters once every
+     11s, kept inside the letter band.
+   - glow-root-*: small points of light travelling slowly outwards from
+     the trunk through the circuit traces, one direction at a time.
+   Like the layers above they sit in the one masked group, and the moving
+   light uses only transform and opacity. */
+.glow-flow { overflow: hidden; }
+.glow-letters-base,
+.glow-letters-shimmer,
+.glow-root {
+  position: absolute;
+  inset: 0;
+}
+/* Peak strength of the moving light, set here rather than in the
+   keyframes so the animations stay compositor-friendly. */
+.glow-letters-shimmer { opacity: var(--shimmer-peak, 0.55); }
+.glow-root { opacity: var(--root-peak, 0.7); }
+.glow-letters-base {
+  background: radial-gradient(ellipse 25.2% 9.7% at 51.1% 63.7%, var(--glow-warm, rgba(255, 214, 120, 0.9)), transparent 80%);
+  opacity: var(--letters-base, 0.14);
+}
+.glow-letters-shimmer::before,
+.glow-root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.glow-letters-shimmer::before {
+  background: radial-gradient(ellipse 4.9% 8.9% at 26.8% 64.2%, var(--glow-glint, rgba(255, 236, 176, 0.95)), transparent 80%);
+  animation: hero-letters-shimmer 11s ease-in-out infinite 3s;
+}
+.glow-root::before {
+  background: radial-gradient(ellipse var(--pulse-size, 10.7% 6.2%) at 50.1% 73.5%, var(--glow-pulse, rgba(255, 220, 130, 1)), transparent 75%);
+  animation: 9s ease-in-out infinite;
+}
+.glow-root-left::before  { animation-name: hero-root-left; }
+.glow-root-right::before { animation-name: hero-root-right; animation-delay: 3s; }
+.glow-root-down::before  { animation-name: hero-root-down; animation-delay: 6s; }
+@keyframes hero-letters-shimmer {
+  0%        { opacity: 0;    transform: translateX(0); }
+  4%        { opacity: 1; }
+  18%       { opacity: 1; transform: translateX(46.6%); }
+  22%, 100% { opacity: 0;    transform: translateX(48.6%); }
+}
+@keyframes hero-root-left {
+  0%        { opacity: 0;   transform: translate(-1.9%, 0); }
+  6%        { opacity: 1; }
+  30%       { opacity: 1; transform: translate(-33%, 7.1%); }
+  36%, 100% { opacity: 0;   transform: translate(-36.9%, 8%); }
+}
+@keyframes hero-root-right {
+  0%        { opacity: 0;   transform: translate(1.9%, 0); }
+  6%        { opacity: 1; }
+  30%       { opacity: 1; transform: translate(33%, 7.1%); }
+  36%, 100% { opacity: 0;   transform: translate(36.9%, 8%); }
+}
+@keyframes hero-root-down {
+  0%        { opacity: 0;   transform: translate(0, 0); }
+  6%        { opacity: 1; }
+  30%       { opacity: 1; transform: translate(0, 14.2%); }
+  36%, 100% { opacity: 0;   transform: translate(0, 15.1%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-layer,
+  .glow-letters-shimmer::before,
+  .glow-root::before { animation: none; opacity: 0; }
+  /* The steady letter warmth (.glow-letters-base) is not motion, so it stays. */
+}
+.hero .container { position: relative; }
+.hero-content { max-width: 700px; }
+.hero h1 { text-wrap: balance; }
+.eyebrow {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+h1 {
+  font-size: clamp(2.1rem, 6vw, 4.5rem);
+  line-height: 1.08;
+  margin: 14px 0 22px;
+  letter-spacing: -1.5px;
+  font-weight: 800;
+  text-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+}
+.hero-text {
+  max-width: 560px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #d8e2f0;
+  margin-bottom: 36px;
+}
+.button {
+  display: inline-block;
+  margin-top: 6px;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 13px 26px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.button:hover {
+  background: var(--gold-soft);
+  transform: translateY(-1px);
+}
+
+/* ==================================================
+   SECTION BASICS
+================================================== */
+.section { padding: 72px 0; }
+h2 {
+  color: var(--navy);
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  margin: 6px 0 0;
+}
+.dark h2 { color: var(--gold-soft); }
+.section-lead {
+  max-width: 620px;
+  color: var(--text-muted);
+  font-size: 1.02rem;
+  margin: 14px 0 0;
+}
+.dark .section-lead { color: #b9c6d4; }
+/* Businesses intro: a short lead line, then a supporting paragraph at the
+   same measure, so the two read as one balanced block above the cards. */
+#businesses .section-lead { max-width: 680px; text-wrap: pretty; }
+.section-lead-detail { margin-top: 12px; font-size: 0.97rem; line-height: 1.65; }
+.dark p { color: #c7d3e0; }
+.narrow p { max-width: 640px; line-height: 1.75; }
+
+.dark {
+  background: var(--navy);
+  color: var(--white);
+}
+
+/* ==================================================
+   PILLARS
+================================================== */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+  /* Equal-height cards, deliberately: differing description length and
+     footer content (Property has a status line only; Automotive/LOS have
+     a CTA only; (retired card) has both) must never make one card taller than
+     its row partner. Grid's row-stretch (the default for align-items) is
+     exactly what achieves this - each .pillar-showcase is a flex column
+     (below) so its own content can still lay out top-to-bottom while the
+     footer is pinned to the shared bottom edge via margin-top: auto. */
+  align-items: stretch;
+}
+.pillar-card {
+  min-width: 0;
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 28px 24px 24px;
+}
+
+/* Shared icon zone - Property's SVG mark only now (Automotive/LOS moved to
+   the .pillar-showcase treatment below). */
+.pillar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: var(--light);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+.pillar-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pillar-name {
+  color: var(--navy);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-size: 0.92rem;
+  margin: 0 0 8px;
+}
+.pillar-desc {
+  color: var(--text);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+.pillar-active {
+  font-size: 0.87rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  padding-top: 13px;
+  border-top: 1px solid var(--hairline);
+  margin: 0;
+}
+.pillar-active a {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pillar-active a:hover { color: var(--gold); }
+
+/* ==================================================
+   PILLAR SHOWCASES (Automotive/Podium, Technology/LOS)
+
+   Deliberately not styled as bordered "cards" like Property - these are
+   brand panels: no border box, no shadow, no icon chip. The brand mark is
+   the hero element; gold appears only at the eyebrow and the CTA, nothing
+   else. Automotive and LOS share this base but size their own mark to
+   its own aspect ratio, so the two don't become identical templates.
+================================================== */
+.pillar-showcase {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy);
+  border-radius: var(--radius);
+  padding: 36px 28px 32px;
+}
+.pillar-showcase .eyebrow {
+  margin: 0 0 20px;
+}
+
+/* A shared logo zone, not a shared logo SIZE: each pillar's mark keeps
+   its own already-tuned max-width (below) and its own true aspect ratio
+   - nothing is stretched or cropped. Centering every mark inside the
+   same min-height band is what makes the card headers line up, since
+   today's marks render at very different heights (roughly 85px-173px
+   across the logos at their current widths). */
+.showcase-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  margin-bottom: 22px;
+}
+.showcase-mark img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.showcase-desc {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  /* Guaranteed minimum gap before the footer even on the tallest card in
+     the row (the one whose content sets the row's height, and therefore
+     the one .showcase-footer's margin-top: auto has no slack left to
+     push against) - shorter cards get MORE space above the footer via
+     that auto margin, never less than this. */
+  margin: 0 0 22px;
+}
+
+/* Footer group - always the last thing in the card, always pinned to
+   its bottom edge via margin-top: auto on the flex column above, so the
+   hairline divider (and therefore the CTA/status text after it) lands
+   at the same position on every card regardless of how much sits above
+   it. Holds one line (Automotive/LOS's CTA, or Property's status) or two
+   (the fourth card's status THEN CTA) - either way the divider only appears once,
+   at the top of the group, never doubled between the two lines. */
+.showcase-footer {
+  margin-top: auto;
+  padding-top: 22px;
+}
+.showcase-footer::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+  margin-bottom: 16px;
+}
+.showcase-footer > * + * { margin-top: 10px; }
+
+.showcase-cta {
+  display: block;
+  color: var(--gold-soft);
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+  margin: 0;
+  /* Vertical padding keeps each CTA a comfortable tap target on mobile
+     without changing its text-link look. */
+  padding: 7px 0;
+  transition: color 0.2s ease;
+}
+.showcase-cta:hover { color: var(--gold); }
+
+/* Non-linked status line (Property has no live destination to point to,
+   unlike Podium's external site or LOS's #los section) - the label alone
+   carries the gold accent rather than the whole line being a link. */
+.showcase-status {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.showcase-status-label {
+  color: var(--gold-soft);
+  font-weight: 700;
+}
+
+.pillar-showcase-property .showcase-mark { max-width: 280px; }
+.pillar-showcase-automotive .showcase-mark { max-width: 250px; min-height: 150px; }
+.pillar-showcase-los .showcase-mark { max-width: 180px; }
+
+/* (retired card) now follows the same status-then-CTA shape as Property/Automotive/
+   LOS (no separate capability list), so it takes no extra overrides beyond
+   its own mark width. */
+
+/* Automotive only: Podium's own engine-bay diagnostics photograph (the
+   same image as podiumvehiclesolutions.co.uk's hero, copied as-is from
+   that site's web derivatives) sits behind the card under a strong navy
+   overlay, so it reads as texture and the gold Podium mark stays the
+   focal point. The overlay is heaviest at the top (eyebrow + logo) and
+   lighter across the lower band where the diagnostic tablet sits, so the
+   tool reads clearly (text contrast is checked against it). Each crop is anchored on
+   the diagnostic tablet, which lands in the lower right of the card. */
+.pillar-showcase-automotive {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg,
+      rgba(7, 26, 47, 0.95) 0%,
+      rgba(7, 26, 47, 0.9) 40%,
+      rgba(7, 26, 47, 0.76) 66%,
+      rgba(7, 26, 47, 0.7) 82%,
+      rgba(7, 26, 47, 0.86) 100%),
+    url("../images/podium-diagnostics-card.webp") 85% 100% / cover no-repeat,
+    var(--navy);
+}
+/* The diagnostic tablet's screen, lit as if powered on. .podium-screen
+   reproduces the background image's own box (same aspect ratio, "cover"
+   sizing, same 85% / bottom anchor), so the screen's corners - measured
+   from the image file - can be given in % of that box at any card size.
+   Inside it: a soft blue-green glow clipped to the screen's quadrilateral,
+   a slow scan line angled to the screen's tilt and moving along its own
+   "down" direction (clipped to the screen), and a faint reflection on a
+   thin ring just outside the screen's edge. */
+.podium-screen {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 85%;
+  transform: translateX(-85%);
+  aspect-ratio: 1280 / 720;
+  min-width: 100%;
+  min-height: 100%;
+  pointer-events: none;
+  --screen: 72.97% 59.86%, 85.16% 63.61%, 78.28% 80.97%, 66.25% 74.58%;
+  --bezel: 72.70% 58.87%, 86.11% 63.00%, 78.54% 82.09%, 65.31% 75.07%, 72.70% 58.87%,
+           72.97% 59.86%, 66.25% 74.58%, 78.28% 80.97%, 85.16% 63.61%, 72.97% 59.86%;
+  --glow-at: 75.7% 69.8%;
+}
+.podium-screen-glow,
+.podium-screen-bezel {
+  position: absolute;
+  inset: 0;
+}
+.podium-screen-glow {
+  clip-path: polygon(var(--screen));
+  background: radial-gradient(ellipse 14% 16% at var(--glow-at), rgba(90, 225, 215, 0.34), rgba(60, 170, 200, 0.14) 70%, rgba(60, 170, 200, 0.06));
+  animation: podium-screen-on 6s ease-in-out infinite alternate;
+}
+.podium-screen-scan {
+  position: absolute;
+  left: 56.80%;
+  top: 49.31%;
+  width: 37.81%;
+  height: 42.22%;
+  background: linear-gradient(193deg, transparent 44%, rgba(170, 255, 240, 0.55) 50%, transparent 56%);
+  opacity: 0;
+  animation: podium-scan 10s ease-in-out infinite 1.5s;
+}
+.podium-screen-bezel {
+  clip-path: polygon(var(--bezel));
+  background: linear-gradient(140deg, rgba(170, 245, 235, 0.32), rgba(170, 245, 235, 0.06) 55%, transparent);
+}
+@keyframes podium-screen-on {
+  from { opacity: 0.75; }
+  to   { opacity: 1; }
+}
+@keyframes podium-scan {
+  0%        { opacity: 0; transform: translate(18.7%, -40%); }
+  5%        { opacity: 1; }
+  26%       { opacity: 1; }
+  30%, 100% { opacity: 0; transform: translate(-18.7%, 40%); }
+}
+
+/* Podium logo: a soft warm halo that follows the lettering and laurel
+   (drop-shadow traces the artwork's own transparency; static, so it costs
+   nothing per frame), and a gentle gold light sweep masked by the same
+   artwork, so it only ever crosses the gold - no white panel. */
+.podium-mark-lit {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.podium-mark-lit img {
+  filter: drop-shadow(0 0 10px rgba(230, 190, 90, 0.38)) drop-shadow(0 0 2px rgba(255, 222, 150, 0.3));
+}
+.podium-mark-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: url("../images/Podium Vehicle Solutions Logo-Issue 1.png.png") center / 100% 100% no-repeat;
+  mask: url("../images/Podium Vehicle Solutions Logo-Issue 1.png.png") center / 100% 100% no-repeat;
+}
+.podium-mark-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 210, 0.9) 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: podium-logo-sweep 10s ease-in-out infinite 5s;
+}
+@keyframes podium-logo-sweep {
+  0%        { transform: translateX(-100%); }
+  24%, 100% { transform: translateX(100%); }
+}
+@media (max-width: 600px) {
+  .pillar-showcase-automotive {
+    background:
+      linear-gradient(180deg,
+        rgba(7, 26, 47, 0.95) 0%,
+        rgba(7, 26, 47, 0.9) 40%,
+        rgba(7, 26, 47, 0.8) 66%,
+        rgba(7, 26, 47, 0.74) 82%,
+        rgba(7, 26, 47, 0.86) 100%),
+      url("../images/podium-diagnostics-card-mobile.webp") 70% 100% / cover no-repeat,
+      var(--navy);
+  }
+  /* Mobile crop: 720 x 710, anchored 70% / bottom; its own measured screen. */
+  .podium-screen {
+    left: 70%;
+    transform: translateX(-70%);
+    aspect-ratio: 720 / 710;
+    --screen: 40.97% 50.56%, 68.33% 54.93%, 53.19% 76.06%, 27.08% 68.31%;
+    --bezel: 40.33% 49.37%, 70.43% 54.18%, 53.78% 77.42%, 25.05% 68.89%, 40.33% 49.37%,
+             40.97% 50.56%, 27.08% 68.31%, 53.19% 76.06%, 68.33% 54.93%, 40.97% 50.56%;
+    --glow-at: 47.4% 62.5%;
+  }
+  .podium-screen-scan {
+    left: 6.46%;
+    top: 37.82%;
+    width: 82.5%;
+    height: 50.99%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium-screen-glow { animation: none; opacity: 0.9; }
+  .podium-screen-scan,
+  .podium-mark-sweep { display: none; }
+}
+
+/* Technology / LOS only: the same soft gold glow and slow ambient pulse
+   as the approved LOS mark on los.laurusgroup.co.uk (same light colour
+   and 5.5s rhythm), scaled down for this smaller mark. The drop-shadow
+   follows the mark's own transparency, so only the tree lights up. */
+.pillar-showcase-los .showcase-mark img {
+  filter: drop-shadow(0 0 12px rgba(243, 220, 149, 0.3));
+  animation: los-card-glow 5.5s ease-in-out infinite;
+}
+@keyframes los-card-glow {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 12px rgba(243, 220, 149, 0.3)); }
+  50%      { filter: brightness(1.04) drop-shadow(0 0 20px rgba(243, 220, 149, 0.45)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar-showcase-los .showcase-mark img {
+    animation: none;
+    filter: drop-shadow(0 0 16px rgba(243, 220, 149, 0.38));
+  }
+}
+/* The hero's tree lighting (letter warmth and glint, root pulses, branch
+   glows - see HERO) reused on the card's mark. Every layer is positioned
+   in % of the mark, so the same classes line up here; .los-mark-lit is
+   exactly the image's box. The whole tree shows in the card, so the root
+   pulses peak brighter than in the hero. */
+.los-mark-lit {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+/* On the card the mark is full-strength gold, so gold light blended onto
+   it barely shows: the card uses paler, brighter light and higher peaks
+   (the hero keeps its defaults). The original branch glows keep the
+   hero's strength. */
+.los-mark-lit {
+  --glow-warm: rgba(255, 240, 200, 1);
+  --letters-base: 0.3;
+  --glow-glint: rgba(255, 252, 238, 1);
+  --shimmer-peak: 0.9;
+  --glow-pulse: rgba(255, 248, 222, 1);
+  --root-peak: 1;
+  --pulse-size: 15.5% 8.9%;
+}
+/* Switched off by main.js while the card is off screen: the masked,
+   blended light group costs compositing time even when paused. It is an
+   absolutely positioned overlay, so hiding it never moves anything. */
+.los-mark-lit.is-offscreen .glow-flow { display: none; }
+/* Property / Laurus Trade Quotes only: an original front elevation of a
+   modern home, drawn as blueprint linework (grid bubbles, dimension
+   chains, level datums, faintly lit glazing) over a fine drawing-board
+   grid. Kept very faint on the navy and faded out above the logo, so
+   the Laurus Trade Quotes mark stays centred and dominant. Related to
+   the Automotive card's dark, warm-lit treatment, but architectural
+   rather than photographic. */
+.pillar-showcase-property {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.pillar-showcase-property::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("../images/property-elevation.svg") 50% 100% / 108% auto no-repeat,
+    linear-gradient(rgba(214, 228, 245, 0.16) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(214, 228, 245, 0.16) 1px, transparent 1px) 0 0 / 32px 32px;
+  opacity: 0.11;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 36%, #000 70%);
+  mask-image: linear-gradient(to bottom, transparent 36%, #000 70%);
+}
+.pillar-showcase-property .showcase-mark {
+  position: relative;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* A faint light passing across the logo's gold only (the mask is the
+   logo's gold detail, without the white lettering), once every 12s.
+   Deliberately quieter than the LOS glow: no halo, no pulse. */
+.pillar-showcase-property .showcase-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 240, 200, 0.9) 50%, transparent 58%) 120% 0 / 300% 100% no-repeat;
+  -webkit-mask: url("../images/laurus-trade-quotes-logo-gold-mask.png") center / contain no-repeat;
+  mask: url("../images/laurus-trade-quotes-logo-gold-mask.png") center / contain no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: tq-shimmer 12s ease-in-out infinite;
+}
+@keyframes tq-shimmer {
+  0%        { opacity: 0;    background-position: 120% 0; }
+  4%        { opacity: 0.3; }
+  18%       { opacity: 0.3; }
+  22%, 100% { opacity: 0;    background-position: -20% 0; }
+}
+@media (max-width: 600px) {
+  .pillar-showcase-property::before {
+    background-position: 46% 100%, 0 0, 0 0;
+    background-size: 175% auto, 32px 32px, 32px 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar-showcase-property .showcase-mark::after { animation: none; display: none; }
+}
+
+/* PaddockDesk card: a Laurus Group technology product shown alongside
+   the business areas. Its approved logo sits in a white rounded frame
+   (badge exported from the approved navy logo artwork, unchanged), over
+   its real alpha dashboard screenshot under a navy overlay - the same
+   presentation as the PaddockConnect card. */
+.pillar-showcase-paddockdesk {
+  /* Same logo position as the PaddockConnect card, so the two read as a
+     pair: the dashboard shows through above the logo badge, then the navy
+     deepens behind the text (px stops tied to the logo position). */
+  --pd-mark-top: 168px;
+  background:
+    linear-gradient(180deg,
+      rgba(7, 26, 47, 0.92) 0px,
+      rgba(7, 26, 47, 0.80) 80px,
+      rgba(7, 26, 47, 0.76) calc(var(--pd-mark-top) + 40px),
+      rgba(7, 26, 47, 0.93) calc(var(--pd-mark-top) + 110px),
+      rgba(7, 26, 47, 0.975) calc(var(--pd-mark-top) + 170px),
+      rgba(7, 26, 47, 0.98) 100%),
+    url("../images/paddockdesk-showcase-dashboard.png") 30% 0% / cover no-repeat,
+    var(--navy);
+}
+.pillar-showcase-paddockdesk .showcase-mark,
+.pillar-showcase-paddockconnect .showcase-mark {
+  position: relative;
+  isolation: isolate;
+  min-height: 150px;
+  max-width: 190px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.pillar-showcase-paddockdesk .showcase-mark-chip,
+.pillar-showcase-paddockconnect .showcase-mark-chip {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  line-height: 0;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+/* PaddockDesk's and PaddockConnect's own colours as light: a soft
+   red-and-blue glow behind the logo that breathes slowly, and a gentle
+   sweep of light across the logo panel every 9s. Only opacity and
+   transform animate. Shared by both product cards so they read as one
+   family. */
+.pillar-showcase-paddockdesk .showcase-mark::before,
+.pillar-showcase-paddockconnect .showcase-mark::before {
+  content: "";
+  position: absolute;
+  inset: 18% -22%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 42% 60% at 30% 50%, rgba(227, 30, 36, 0.30), transparent 72%),
+    radial-gradient(ellipse 42% 60% at 70% 50%, rgba(59, 130, 246, 0.26), transparent 72%);
+  opacity: 0.7;
+  animation: pd-ambient 7s ease-in-out infinite alternate;
+}
+.pillar-showcase-paddockdesk .showcase-mark-chip::after,
+.pillar-showcase-paddockconnect .showcase-mark-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: pd-sweep 9s ease-in-out infinite 2s;
+}
+@keyframes pd-ambient {
+  from { opacity: 0.55; }
+  to   { opacity: 1; }
+}
+@keyframes pd-sweep {
+  0%        { transform: translateX(-100%); }
+  16%, 100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar-showcase-paddockdesk .showcase-mark::before,
+  .pillar-showcase-paddockconnect .showcase-mark::before { animation: none; opacity: 0.8; }
+  .pillar-showcase-paddockdesk .showcase-mark-chip::after,
+  .pillar-showcase-paddockconnect .showcase-mark-chip::after { animation: none; display: none; }
+}
+/* PaddockDesk's short headline above its description. */
+.showcase-tagline {
+  color: var(--white);
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 1.35;
+  margin: 0 0 8px;
+}
+
+/* Once the cards stack into one column, the LOS mark sits centred in
+   its card. Wider layouts keep it left-aligned like the other marks in
+   its row. */
+@media (max-width: 600px) {
+  .pillar-showcase-los .showcase-mark {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ==================================================
+   PRODUCT PREVIEWS - PaddockDesk and PaddockConnect, directly under the
+   five offering cards. The genuine alpha screenshots lead; copy stays
+   short. Same cream ground as #businesses, so the section joins it with
+   a reduced top gap instead of a second full-height break. Desktop: image
+   beside copy, alternating sides; phones: image first, then copy.
+================================================== */
+.section.previews { padding-top: 8px; }
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+  margin-top: 36px;
+}
+.preview + .preview {
+  margin-top: 56px;
+  padding-top: 56px;
+  border-top: 1px solid var(--hairline);
+}
+.preview-paddockconnect { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.preview-paddockconnect .preview-media { order: 2; width: 240px; justify-self: center; }
+.preview-media { margin: 0; }
+.preview-media figcaption {
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.preview-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 24px 48px -24px rgba(7, 26, 47, 0.45);
+}
+.preview-copy h3 {
+  color: var(--navy);
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+}
+.preview-copy p {
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin: 0;
+}
+.preview-status {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.preview-status li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.preview-status li + li { margin-top: 6px; }
+.preview-status li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.preview-status span { color: var(--navy); font-weight: 700; }
+.preview-copy .button { margin-top: 22px; }
+
+/* PaddockConnect phone - a navy bezel around the demonstration
+   screen (fictional data). */
+.paddockconnect-phone picture {
+  display: block;
+  padding: 7px;
+  border-radius: 28px;
+  background: var(--navy);
+  box-shadow: 0 24px 48px -24px rgba(7, 26, 47, 0.55);
+}
+.paddockconnect-phone img { display: block; width: 100%; height: auto; border-radius: 21px; }
+
+@media (max-width: 900px) {
+  .preview,
+  .preview-paddockconnect {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .preview-paddockconnect .preview-media { order: 0; }
+  .preview-paddockconnect .preview-media { width: 210px; }
+  .preview + .preview { margin-top: 40px; padding-top: 40px; }
+}
+
+/* ==================================================
+   THE LAURUS STANDARD - the flagship brand section: heading, gold quote
+   and one short line, with generous space around them. The heading takes
+   the same short gold rule as Laurus Approved.
+================================================== */
+#standard { padding: 96px 0; }
+#standard h2::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 2px;
+  background: var(--gold);
+  margin-top: 16px;
+}
+#standard blockquote {
+  position: relative;
+  font-size: clamp(1.4rem, 3vw, 1.85rem);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--gold-soft);
+  border: none;
+  margin: 38px 0 24px;
+  padding: 0 0 0 28px;
+}
+#standard blockquote::before {
+  content: "\201C";
+  position: absolute;
+  left: -6px;
+  top: -22px;
+  font-size: 4.5rem;
+  font-weight: 800;
+  color: rgba(201, 162, 39, 0.28);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1;
+}
+
+#standard blockquote + p {
+  margin: 0;
+  padding-left: 28px;
+  font-size: 1.05rem;
+}
+
+/* ==================================================
+   LAURUS APPROVED - premium navy panel, matching the pillar showcases so
+   it visually belongs with Property/Podium/LOS. Stacked (shield above
+   copy) on mobile; side-by-side from 700px up where there's room for it
+   without cramping either element.
+================================================== */
+.approved-panel {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+.approved-layout {
+  background: var(--navy);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: var(--radius);
+  padding: 36px 28px;
+  text-align: center;
+}
+.approved-shield {
+  display: block;
+  width: 100%;
+  max-width: 160px;
+  margin: 0 auto 24px;
+}
+.approved-shield img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.approved-copy h2 {
+  color: var(--gold-soft);
+  margin: 0;
+}
+.approved-copy h2::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 2px;
+  background: var(--gold);
+  margin: 14px auto 18px;
+}
+.approved-copy p {
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0;
+}
+
+@media (min-width: 700px) {
+  .approved-layout {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    text-align: left;
+    padding: 40px 44px;
+  }
+  .approved-shield {
+    max-width: 165px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .approved-copy h2::after {
+    margin: 14px 0 18px;
+  }
+}
+
+/* ==================================================
+   MISC / FOOTER
+================================================== */
+.contact a { color: var(--navy); font-weight: 700; }
+.footer {
+  background: var(--navy-soft);
+  color: var(--white);
+  padding: 26px 0;
+}
+.footer p {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+.small { color: var(--gold); font-size: 0.78rem; }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.footer-links a {
+  color: rgba(255, 255, 255, 0.86);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  display: inline-block;
+  padding: 6px 0;
+}
+.footer-links a:hover { color: var(--gold-soft); }
+
+/* Header links need tighter spacing on narrower desktops so they
+   never crowd the logo before the mobile menu takes over at 800px. */
+@media (min-width: 801px) and (max-width: 1100px) {
+  nav#site-nav { gap: 18px; }
+  nav#site-nav a { font-size: 0.72rem; letter-spacing: 0.4px; }
+}
+
+/* ==================================================
+   RESPONSIVE
+================================================== */
+@media (max-width: 800px) {
+  /* Stacked mobile header: a 160-180px-wide logo cannot sit balanced next
+     to a 44px toggle in one row, so the logo gets its own centred row and
+     the toggle sits directly beneath it, tightly spaced. The header drops
+     "sticky" for "relative" here - at this size, pinning it permanently
+     would occupy a large share of a phone viewport while scrolling; it
+     still needs to stay a positioned ancestor for the dropdown nav below. */
+  .site-header { position: relative; }
+
+  .nav {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 0 12px;
+    min-height: 0;
+  }
+
+  .brand-mark {
+    width: clamp(155px, 42vw, 190px);
+    height: auto;
+  }
+
+  .nav-toggle { display: flex; }
+
+  nav#site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    background: var(--navy-soft);
+    border-bottom: 1px solid rgba(201, 162, 39, 0.25);
+    transition: max-height 0.25s ease, visibility 0.25s ease;
+  }
+  nav#site-nav.is-open { max-height: 420px; visibility: visible; }
+  nav#site-nav a {
+    padding: 15px 6%;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.85rem;
+  }
+
+  #standard { padding: 64px 0; }
+  #standard blockquote { margin-top: 30px; padding-left: 22px; }
+  #standard blockquote + p { padding-left: 22px; }
+
+  .hero { padding: 64px 0 72px; }
+  /* Phones: the tree sits lower-right, partly off-canvas and fainter, so
+     the left-aligned text stays fully readable over it. */
+  .hero-tree {
+    top: auto;
+    bottom: -40px;
+    right: -70px;
+    width: 300px;
+    transform: none;
+    -webkit-mask-image: linear-gradient(to bottom right, transparent 10%, #000 55%);
+    -webkit-mask-composite: source-over;
+    mask-image: linear-gradient(to bottom right, transparent 10%, #000 55%);
+    mask-composite: add;
+  }
+  .hero-tree::before { opacity: 0.15; }
+  .section { padding: 48px 0; }
+
+  /* .section's shorthand above resets top/bottom on any element that also
+     carries one of these classes, silently overriding their intended 40px
+     (equal specificity, later source order wins on shorthand vs longhand). */
+  .approved-panel {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+}
+
+/* Pillars gets its own, narrower collapse point rather than joining the
+   800px block above: a two-column pillar card is still comfortably
+   readable well into typical tablet widths (768-820px portrait), so
+   collapsing that early would stack cards sooner than necessary. Only
+   genuinely phone-width viewports go to one column; gap stays the same
+   20px used at every other width, so stacked spacing is consistent with
+   the grid above this breakpoint, not a separate mobile value. */
+@media (max-width: 600px) {
+  .pillars { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 2.45rem; margin: 12px 0 18px; }
+  .hero-text { font-size: 16px; line-height: 1.65; margin-bottom: 30px; }
+  h2 { font-size: 1.55rem; }
+}
+
+
+/* ==================================================
+   TEMPORARY: Property / Laurus Trade Quotes and (retired card) / Laurus
+   (retired) hidden from the public site. Their card CSS and images stay.
+   Business cards are the five offerings - LOS, PaddockDesk, Ask Paddy,
+   PaddockConnect and Podium - in the base two-column grid; phone 1 column
+   (existing rule). The odd last card is centred at card width (rules below).
+================================================== */
+@media (min-width: 601px) {
+  .pillars > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Five cards (Ask Paddy added beside PaddockDesk): every card keeps the
+   same column width and every row the same height, and the odd last card
+   is centred at that same width instead of stretching across the row. */
+@media (min-width: 601px) {
+  .pillars { grid-auto-rows: 1fr; }
+  .pillars > :last-child:nth-child(odd) {
+    justify-self: center;
+    width: calc(50% - 10px);
+  }
+}
+
+/* PaddockConnect card (approved design): a demonstration of the customer
+   "My Garage" screen (fictional data) on a tilted phone in the top right,
+   with a soft blue-and-red glow behind it. The wide logo badge sits over
+   the bottom of the phone; below it the navy deepens (fixed px stops, so
+   it does not depend on the card's height) and the text reads on plain
+   navy. The logo badge keeps the shared PaddockDesk glow and light sweep;
+   its own white rim stands in for the white chip. */
+.pillar-showcase-paddockconnect {
+  --pc-phone-w: 300px;
+  --pc-phone-x: -26px;
+  --pc-phone-y: -6px;
+  --pc-mark-top: 168px;
+  background:
+    linear-gradient(180deg,
+      rgba(7, 26, 47, 0) 0px,
+      rgba(7, 26, 47, 0) calc(var(--pc-mark-top) + 70px),
+      rgba(7, 26, 47, 0.6) calc(var(--pc-mark-top) + 150px),
+      rgba(7, 26, 47, 0.94) calc(var(--pc-mark-top) + 220px),
+      rgba(7, 26, 47, 0.97) 100%),
+    linear-gradient(90deg,
+      rgba(7, 26, 47, 0.55) 0%,
+      rgba(7, 26, 47, 0.1) 45%,
+      rgba(7, 26, 47, 0) 100%),
+    url("../images/paddockconnect-phone-tilt-720.webp") right var(--pc-phone-x) top var(--pc-phone-y) / var(--pc-phone-w) auto no-repeat,
+    radial-gradient(ellipse 46% 38% at 76% 16%, rgba(24, 168, 245, 0.24), transparent 72%),
+    radial-gradient(ellipse 36% 30% at 18% 26%, rgba(227, 30, 36, 0.12), transparent 72%),
+    var(--navy);
+}
+.pillar-showcase-paddockconnect .showcase-mark {
+  min-height: 0;
+  max-width: 340px;
+  margin-top: var(--pc-mark-top);
+  margin-bottom: 26px;
+}
+.pillar-showcase-paddockconnect .showcase-mark-chip {
+  padding: 0;
+  background: none;
+  /* The logo artwork's own rounded corners, as a share of its size. */
+  border-radius: 5.3% / 21.7%;
+}
+.pillar-showcase-paddockconnect .showcase-mark-chip picture { display: block; }
+/* The badge is much wider than PaddockDesk's chip, so its glow spreads
+   less sideways - it stays inside the card padding on phones. */
+.pillar-showcase-paddockconnect .showcase-mark::before { inset: 4% -7%; }
+
+/* PaddockDesk: the same badge presentation as PaddockConnect - its
+   approved logo in a matching white rounded frame, at the same width and
+   position, with the same tagline size. */
+.pillar-showcase-paddockdesk .showcase-mark {
+  min-height: 0;
+  max-width: 340px;
+  margin-top: var(--pd-mark-top);
+  margin-bottom: 26px;
+}
+.pillar-showcase-paddockdesk .showcase-mark::before { inset: 4% -7%; }
+.pillar-showcase-paddockdesk .showcase-mark-chip {
+  padding: 0;
+  background: none;
+  border-radius: 3.43% / 12.78%;
+}
+.pillar-showcase-paddockdesk .showcase-mark-chip picture { display: block; }
+.pillar-showcase-paddockdesk .showcase-tagline { font-size: 1.22rem; }
+@media (min-width: 601px) and (max-width: 900px) {
+  .pillar-showcase-paddockdesk { --pd-mark-top: 142px; }
+}
+@media (max-width: 600px) {
+  .pillar-showcase-paddockdesk { --pd-mark-top: 136px; }
+}
+.pillar-showcase-paddockconnect .showcase-tagline { font-size: 1.22rem; }
+
+/* PaddockDesk and PaddockConnect CTAs: the approved outlined gold button,
+   still each card's one link, stretched over the card (below). */
+.showcase-cta-button {
+  margin-top: 16px;
+  padding: 12px 18px;
+  border: 2px solid var(--gold-soft);
+  border-radius: var(--radius);
+  text-align: center;
+  font-size: 0.95rem;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.showcase-footer > .showcase-cta-button { margin-top: 16px; }
+.showcase-cta-button:hover,
+.pillar-showcase-paddockdesk:hover .showcase-cta-button,
+.pillar-showcase-paddockconnect:hover .showcase-cta-button {
+  color: var(--gold);
+  border-color: var(--gold);
+  background-color: rgba(201, 162, 39, 0.08);
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .pillar-showcase-paddockconnect {
+    --pc-phone-w: 250px;
+    --pc-phone-x: -34px;
+    --pc-phone-y: -6px;
+    --pc-mark-top: 142px;
+  }
+}
+@media (max-width: 600px) {
+  .pillar-showcase-paddockconnect {
+    --pc-phone-w: 230px;
+    --pc-phone-x: -26px;
+    --pc-phone-y: -6px;
+    --pc-mark-top: 136px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-cta-button { transition: none; }
+}
+
+/* PaddockDesk and PaddockConnect cards: the whole card opens its product
+   page. Its one link (the "Explore ..." CTA) is stretched over the card, so there is
+   still a single link and a single keyboard stop. Look unchanged at rest. */
+.pillar-showcase-paddockdesk,
+.pillar-showcase-paddockconnect { position: relative; cursor: pointer; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+.pillar-showcase-paddockdesk .showcase-cta::after,
+.pillar-showcase-paddockconnect .showcase-cta::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
+.pillar-showcase-paddockdesk:hover,
+.pillar-showcase-paddockconnect:hover { box-shadow: 0 18px 36px -18px rgba(7, 26, 47, 0.6); transform: translateY(-2px); }
+.pillar-showcase-paddockdesk:hover .showcase-cta { color: var(--gold); }
+.pillar-showcase-paddockdesk .showcase-cta:focus-visible,
+.pillar-showcase-paddockconnect .showcase-cta:focus-visible { outline: none; color: var(--gold); }
+.pillar-showcase-paddockdesk .showcase-cta:focus-visible::after,
+.pillar-showcase-paddockconnect .showcase-cta:focus-visible::after { outline: 3px solid var(--gold); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .pillar-showcase-paddockdesk, .pillar-showcase-paddockdesk:hover,
+  .pillar-showcase-paddockconnect, .pillar-showcase-paddockconnect:hover { transition: none; transform: none; }
+}
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Ask Paddy card: PaddockDesk's AI assistant, presented exactly like the
+   PaddockDesk card - its logo badge (Ask Paddy's own mark and wordmark,
+   same 720 x 193 proportions and white rim as the PaddockDesk badge) over
+   a demonstration screenshot of Paddy beside the PaddockDesk dashboard,
+   under the same navy overlay, with the same glow, light sweep, outlined
+   gold button and whole-card link. */
+.pillar-showcase-askpaddy {
+  --ap-mark-top: 168px;
+  position: relative;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  background:
+    linear-gradient(180deg,
+      rgba(7, 26, 47, 0.92) 0px,
+      rgba(7, 26, 47, 0.80) 80px,
+      rgba(7, 26, 47, 0.76) calc(var(--ap-mark-top) + 40px),
+      rgba(7, 26, 47, 0.93) calc(var(--ap-mark-top) + 110px),
+      rgba(7, 26, 47, 0.975) calc(var(--ap-mark-top) + 170px),
+      rgba(7, 26, 47, 0.98) 100%),
+    url("../images/askpaddy-showcase-insights.webp") 100% 0% / cover no-repeat,
+    var(--navy);
+}
+.pillar-showcase-askpaddy .showcase-mark {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  max-width: 340px;
+  margin-top: var(--ap-mark-top);
+  margin-bottom: 26px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.pillar-showcase-askpaddy .showcase-mark::before {
+  content: "";
+  position: absolute;
+  inset: 4% -7%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 42% 60% at 30% 50%, rgba(227, 30, 36, 0.30), transparent 72%),
+    radial-gradient(ellipse 42% 60% at 70% 50%, rgba(59, 130, 246, 0.26), transparent 72%);
+  opacity: 0.7;
+  animation: pd-ambient 7s ease-in-out infinite alternate;
+}
+.pillar-showcase-askpaddy .showcase-mark-chip {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border-radius: 3.43% / 12.78%;
+  line-height: 0;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.pillar-showcase-askpaddy .showcase-mark-chip picture { display: block; }
+.pillar-showcase-askpaddy .showcase-mark-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: pd-sweep 9s ease-in-out infinite 2s;
+}
+.pillar-showcase-askpaddy .showcase-tagline { font-size: 1.22rem; }
+.pillar-showcase-askpaddy:hover .showcase-cta-button {
+  color: var(--gold);
+  border-color: var(--gold);
+  background-color: rgba(201, 162, 39, 0.08);
+}
+.pillar-showcase-askpaddy .showcase-cta::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
+.pillar-showcase-askpaddy:hover { box-shadow: 0 18px 36px -18px rgba(7, 26, 47, 0.6); transform: translateY(-2px); }
+.pillar-showcase-askpaddy .showcase-cta:focus-visible { outline: none; color: var(--gold); }
+.pillar-showcase-askpaddy .showcase-cta:focus-visible::after { outline: 3px solid var(--gold); outline-offset: 3px; }
+@media (min-width: 601px) and (max-width: 900px) {
+  .pillar-showcase-askpaddy { --ap-mark-top: 142px; }
+}
+@media (max-width: 600px) {
+  .pillar-showcase-askpaddy { --ap-mark-top: 136px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar-showcase-askpaddy .showcase-mark::before { animation: none; opacity: 0.8; }
+  .pillar-showcase-askpaddy .showcase-mark-chip::after { animation: none; display: none; }
+  .pillar-showcase-askpaddy, .pillar-showcase-askpaddy:hover { transition: none; transform: none; }
+}
+
+/* ==================================================
+   RETIRED SECTION - the LOS-powered (retired) solution, shown within
+   the Technology pillar's story: a cream section (like #businesses and
+   #previews) holding one premium navy card, so it reads as part of the
+   LOS family without adding a second full-bleed dark section before
+   #standard. Six feature tiles; matching is marked "In development".
+================================================== */
+.(retired)-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 28px;
+  padding: 36px 32px 32px;
+  background:
+    radial-gradient(ellipse 50% 60% at 100% 0%, rgba(201, 162, 39, 0.16), transparent 70%),
+    var(--navy);
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: var(--radius);
+  color: var(--white);
+  box-shadow: 0 24px 48px -28px rgba(7, 26, 47, 0.55);
+}
+/* Soft light that drifts behind the header, like the LOS card's glow. */
+.(retired)-card-light {
+  position: absolute;
+  z-index: -1;
+  top: -30%;
+  left: -10%;
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 162, 39, 0.22), transparent 65%);
+  animation: (retired)-light 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes (retired)-light {
+  from { transform: translate(0, 0); opacity: 0.7; }
+  to   { transform: translate(18%, 12%); opacity: 1; }
+}
+.(retired)-card-head {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.(retired)-mark {
+  display: block;
+  width: 88px;
+  height: 88px;
+}
+.(retired)-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 12px rgba(243, 220, 149, 0.3));
+  animation: los-card-glow 5.5s ease-in-out infinite;
+}
+.(retired)-card-kicker {
+  margin: 0 0 6px;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.(retired)-card-tagline {
+  margin: 0 0 8px;
+  color: var(--white);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+}
+.(retired)-card-desc {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+.(retired)-features {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 28px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.(retired)-features li {
+  min-width: 0;
+  padding: 18px 16px 16px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 2px solid var(--gold);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.(retired)-features li:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-2px); }
+.(retired)-features li.is-developing {
+  border-top-color: #7fc0f0;
+  border-style: dashed;
+  border-top-style: solid;
+  background: rgba(79, 159, 219, 0.08);
+}
+.(retired)-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: rgba(201, 162, 39, 0.16);
+}
+.(retired)-features li.is-developing .(retired)-feature-icon { background: rgba(79, 159, 219, 0.18); }
+.(retired)-feature-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--gold-soft);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.(retired)-features li.is-developing .(retired)-feature-icon svg { stroke: #7fc0f0; }
+.(retired)-feature-name {
+  margin: 0 0 6px;
+  color: var(--white);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.(retired)-feature-tag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid rgba(127, 192, 240, 0.55);
+  color: #7fc0f0;
+  font-size: 0.62rem;
+  letter-spacing: 0.4px;
+}
+.(retired)-feature-desc {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.(retired)-card-footer {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  flex-wrap: wrap;
+}
+.(retired)-status {
+  margin: 0;
+  max-width: 62ch;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.(retired)-status-label { color: var(--gold-soft); font-weight: 700; }
+.(retired)-card-footer .button { margin: 0; flex-shrink: 0; }
+
+/* Technology card: a second, quieter route under the main LOS CTA. */
+.showcase-cta-secondary {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 600;
+}
+.showcase-cta-secondary:hover { color: var(--gold-soft); }
+
+@media (max-width: 900px) {
+  .(retired)-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .(retired)-card { padding: 26px 20px 22px; }
+  .(retired)-card-head { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
+  .(retired)-mark { width: 64px; height: 64px; }
+  .(retired)-features { margin-top: 22px; padding-top: 22px; gap: 10px; }
+  .(retired)-card-footer { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 600px) {
+  .(retired)-features { grid-template-columns: 1fr; }
+  .(retired)-card-head { grid-template-columns: 1fr; }
+  .(retired)-mark { margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .(retired)-card-light { animation: none; opacity: 0.8; }
+  .(retired)-mark img { animation: none; filter: drop-shadow(0 0 16px rgba(243, 220, 149, 0.38)); }
+  .(retired)-features li, .(retired)-features li:hover { transition: none; transform: none; }
+}
+
+/* ==================================================
+   PADDOCKCONNECT PAGE (/paddockconnect/) - a simple branded holding page
+   while the product is in development. Reuses the site header, sections,
+   footer and the homepage's phone frame; only the hero and feature list
+   are its own.
+================================================== */
+.pc-page .brand a { display: block; line-height: 0; }
+.pc-hero {
+  color: var(--white);
+  padding: 64px 0 72px;
+  background:
+    radial-gradient(ellipse 45% 55% at 82% 30%, rgba(24, 168, 245, 0.20), transparent 70%),
+    radial-gradient(ellipse 35% 40% at 12% 20%, rgba(227, 30, 36, 0.10), transparent 70%),
+    var(--navy);
+}
+.pc-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+.pc-hero-copy .eyebrow { margin: 0 0 20px; }
+.pc-hero-logo {
+  display: block;
+  max-width: 460px;
+  border-radius: 5.3% / 21.7%;
+  box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.6);
+}
+.pc-hero-logo picture { display: block; }
+.pc-headline {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 32px 0 16px;
+}
+.pc-lead {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.08rem;
+  line-height: 1.65;
+  margin: 0 0 22px;
+  max-width: 560px;
+}
+.pc-notice {
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 560px;
+}
+.pc-notice span { color: var(--gold-soft); font-weight: 700; }
+.pc-hero-media { margin: 0; width: 260px; justify-self: center; }
+.pc-hero-media figcaption {
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.pc-feature-list {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.pc-feature-list li {
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+}
+.pc-feature-list h3 { color: var(--navy); font-size: 1.02rem; margin: 14px 0 8px; }
+.pc-feature-list p { color: var(--text-muted); font-size: 0.94rem; line-height: 1.55; margin: 0; }
+.pc-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--navy);
+}
+.pc-feature-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #4cc3ff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pc-connect a { color: var(--gold-soft); }
+.pc-connect a:hover,
+.pc-connect a:focus-visible { color: var(--gold); }
+.pc-small { font-size: 0.92rem; opacity: 0.75; }
+.pc-back { font-weight: 700; }
+
+@media (max-width: 900px) {
+  .pc-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .pc-hero-media { width: 230px; }
+  .pc-feature-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .pc-hero { padding: 40px 0 56px; }
+  .pc-feature-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* ==================================================
+   DECEMBER 2026 CONTENT UPDATE
+   Three divisions, technology products, About section, statutory footer.
+   Same palette, type and card language as the rest of the site.
+================================================== */
+/* Engineering Solutions card: the group mark over a faint carbon weave. */
+.pillar-showcase-engineering {
+  background:
+    linear-gradient(180deg, rgba(7, 26, 47, 0.9) 0%, rgba(7, 26, 47, 0.96) 60%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 0 6px, transparent 6px 12px),
+    var(--navy-deep);
+}
+.pillar-showcase-engineering .showcase-mark { max-width: 250px; min-height: 150px; }
+@media (min-width: 601px) {
+  .pillar-showcase-engineering .showcase-mark { margin-left: auto; margin-right: auto; }
+  .pillar-showcase-engineering .showcase-list { grid-template-columns: repeat(2, 1fr); }
+}
+.showcase-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 0 24px;
+}
+.showcase-list li {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 11px 0 11px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  position: relative;
+}
+.showcase-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.25em;
+  width: 8px;
+  height: 2px;
+  background: var(--gold);
+}
+/* Laurus Automotive Intelligence card: no product logo exists, so the
+   name itself is set as the mark. */
+.pillar-showcase-intelligence {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 22%, rgba(201, 162, 39, 0.14) 0%, transparent 70%),
+    var(--navy);
+}
+.showcase-wordmark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.7rem;
+  line-height: 1.25;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--gold-soft);
+}
+.showcase-wordmark em {
+  display: block;
+  font-style: normal;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  color: rgba(255, 255, 255, 0.86);
+  margin-top: 10px;
+}
+.section-products { padding-top: 0; }
+
+/* About section */
+.about { background: var(--white); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.about-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.about-copy p { margin: 0 0 16px; color: var(--text-muted); }
+.about-record {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 8px 0 24px;
+}
+.about-record div {
+  background: var(--navy);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 18px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.about-record dd { margin: 0; color: var(--gold-soft); font-size: 2.2rem; font-weight: 700; line-height: 1; }
+.about-record dt { color: rgba(255, 255, 255, 0.86); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; line-height: 1.4; }
+.about-copy .about-note { font-size: 0.86rem; border-top: 1px solid var(--hairline); padding-top: 14px; margin-top: 22px; }
+@media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; gap: 20px; } }
+@media (max-width: 600px) { .about-record { grid-template-columns: 1fr 1fr; } }
+
+/* Contact and footer details */
+.contact .contact-small { font-size: 0.92rem; color: var(--text-muted); margin-top: 18px; }
+.preview-status a { color: inherit; font-weight: 700; }
+.footer .footer-legal { font-size: 0.8rem; opacity: 0.78; max-width: 760px; margin-left: auto; margin-right: auto; }
+
+/* Legal and not-found pages */
+.legal-page h1 { color: var(--navy); font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; margin: 8px 0 24px; }
+.legal-page h2 { font-size: 1.25rem; margin: 36px 0 10px; }
+.legal-page p, .legal-page li { color: var(--text-muted); }
+.legal-page ul { padding-left: 20px; }
+.legal-page li { margin-bottom: 8px; }
+.legal-page a { color: var(--navy); font-weight: 700; }

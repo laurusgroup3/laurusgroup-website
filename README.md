@@ -9,26 +9,27 @@ preview deployment (previews are served with `X-Robots-Tag: noindex`).
 
 | Path | File |
 |---|---|
-| `/` | `index.html` |
-| `/about/` | `about/index.html` (group overview, founder story, values, company details) |
-| `/paddockdesk/` | `paddockdesk/index.html` (PaddockDesk ecosystem) |
+| `/` | `index.html` (divisions, technology products, About, Standard, contact) |
 | `/paddockconnect/` | `paddockconnect/index.html` |
-| `/contact/` | `contact/index.html` (enquiry routes; email links, no form) |
 | `/privacy/` | `privacy/index.html` |
 | not found | `404.html` |
 
-Shared assets: `assets/css/site.css`, `assets/js/site.js`, `assets/img/`,
-`assets/fonts/` (self-hosted, SIL Open Font Licence; see `LICENSES.txt`).
-Search files: `robots.txt`, `sitemap.xml`. Response headers: `_headers`.
+`/about/`, `/contact/` and `/paddockdesk/` redirect to homepage sections (`_redirects`).
 
-The header and footer are repeated in each page. When one changes, change it
-in every page, and bump the `?v=` number on `site.css` and `site.js`.
+Shared assets: `assets/css/style.css`, `assets/js/main.js`, `assets/images/`
+(original artwork) and `assets/img/` (optimised logo and social image).
+Search files: `robots.txt`, `sitemap.xml`. Response headers: `_headers`.
+The header and footer are repeated in each page; bump the `?v=` number on
+`style.css` when it changes.
+
+The December 2026 redesign is kept on the branch `rollback/redesign-2026-12-22`;
+the site before it is on `rollback/pre-refresh-2026-12-22`.
 
 ## Content rules
 
 - British English. Describe only what exists; label anything in development.
 - No client names, supplier logos, testimonials or invented figures.
-- MM Recruitment Ltd is independent and is never shown as a group company.
+- The public site carries three divisions (Automotive, Technology, Engineering Solutions) and no recruitment content.
 - The founder story does not name former employers or imply any affiliation.
 - The site sets no cookies and has no forms or analytics. If that changes,
   update `privacy/index.html` first.
