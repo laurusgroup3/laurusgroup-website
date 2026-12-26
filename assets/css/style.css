@@ -1940,3 +1940,8 @@ h2 {
 .legal-page ul { padding-left: 20px; }
 .legal-page li { margin-bottom: 8px; }
 .legal-page a { color: var(--navy); font-weight: 700; }
+
+/* Trade mark symbol (TM now, (R) once a mark is registered): small, raised, never bold, and it never changes the
+   line height. The symbols are written in the pages themselves (see README, "Trade marks"). */
+.tm { font-size: 0.5em; font-weight: 500; font-style: normal; line-height: 0; vertical-align: baseline; position: relative; top: -0.72em; margin-left: 0.08em; letter-spacing: 0; text-transform: none; }
+.eyebrow .tm { margin-left: -0.1em; }

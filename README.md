@@ -35,3 +35,14 @@ the site before it is on `rollback/pre-refresh-2026-12-22`.
   update `privacy/index.html` first.
 - Company details (name, number 17295288, registered office, ICO ZC246352)
   must match Companies House and the ICO register.
+
+## Trade marks (26 December 2026)
+
+After the UK trade mark application for PaddockDesk was submitted, the owner introduced the ™ symbol for
+PaddockDesk, PaddockConnect, PaddockLaunch, PaddockCheckIn and Ask Paddy. On this site it is written as
+`<sup class="tm">&trade;</sup>` on each brand's first mention and on its product heading: seven places across
+`index.html`, `paddockconnect/index.html` and `privacy/index.html`. Logos, page titles, descriptions, structured
+data, navigation, buttons and links are unchanged.
+
+To change one brand to ® once its registration is confirmed: replace `&trade;` with `&reg;` after that brand's name
+only (search the three pages for `class="tm"`). Never use ® before the registration certificate is held.
