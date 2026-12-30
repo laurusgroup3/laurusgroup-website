@@ -4,3 +4,16 @@
 /contact/ /#contact 301
 /paddockdesk /#products 301
 /paddockdesk/ /#products 301
+
+# This site publishes the whole repository folder. These lines keep internal files from being served
+# (scripts/internal-redirects.test.mjs fails if one is missing).
+/README /  302
+/CLAUDE /  302
+/docs/* /  302
+/tests/* /  302
+/scripts/* /  302
+/.github/* /  302
+/.gitignore /  302
+/CLAUDE.md /  302
+/README.md /  302
+/deploy-allowlist.json /  302
