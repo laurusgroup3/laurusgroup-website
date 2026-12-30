@@ -6,8 +6,8 @@
 // Cloudflare Pages settings (both together): build command "node scripts/build-public.mjs", output folder "public-site",
 // and the variable NODE_VERSION = 22. functions/ stays at the top of the repository, where Cloudflare looks for it.
 import { execFileSync } from "node:child_process";
-import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve, sep } from "node:path";
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, posix, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hostedBuildRefusal } from "./deploy-guard.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), LIST = "scripts/public-files.json";
@@ -33,14 +33,32 @@ export function problems(files, list) {
   return out;
 }
 
+/** Files a published page or style asks for that would not be there. */
+export function lostFiles(root, publish) {
+  const have = new Set(publish), lost = [];
+  for (const f of publish.filter((x) => /\.(html|css)$/.test(x) && existsSync(join(root, x)))) {
+    const text = readFileSync(join(root, f), "utf8").replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, ""), find = f.endsWith(".css") ? /url\(\s*["']?([^"')]+)/g : /\s(?:src|href|poster)\s*=\s*["']([^"'<>{}$]+)["']/g;
+    for (const m of text.matchAll(find)) {
+      let u = m[1].trim().split(/[?#]/)[0]; if (!u || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u) || /^\/(api|cdn-cgi)\//.test(u)) continue;
+      try { u = decodeURIComponent(u); } catch { /* as written */ }
+      const p = (u.startsWith("/") ? posix.normalize(u).slice(1) : posix.normalize(posix.join(posix.dirname(f), u))).replace(/\/$/, "").replace(/^\.$/, "");
+      if (p && ![p, `${p}.html`, `${p}/index.html`].some((x) => have.has(x))) lost.push(`${f}: uses ${m[1]}, which would not be published`);
+    }
+  }
+  return [...new Set(lost)];
+}
+
 export function build(root = ROOT, out = join(root, "public-site"), env = process.env) {
   rmSync(out, { recursive: true, force: true });
   const refusal = hostedBuildRefusal(env, root); if (refusal) throw new Error(refusal);
   const list = readList(root), files = tracked(root), wrong = problems(files, list), base = realpathSync(root) + sep;
-  for (const f of list.publish) { try { if (!lstatSync(join(root, f)).isFile() || !realpathSync(join(root, f)).startsWith(base)) wrong.push(`${f}: a link, not a file`); } catch { /* already reported as missing */ } }
+  const walk = (d, b = "") => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name), `${b}${e.name}/`) : [`${b}${e.name}`]));
+  // What is really in functions/ counts, not only what git knows: an install step can put a file there.
+  if (existsSync(join(root, "functions"))) for (const f of walk(join(root, "functions"), "functions/")) if (!f.startsWith("functions/node_modules/") && !list.routes.includes(f) && files.indexOf(f) < 0) wrong.push(`${f}: a server file nobody has approved`);
+  wrong.push(...lostFiles(root, list.publish));
+  for (const f of [...list.publish, ...list.routes]) { try { if (!lstatSync(join(root, f)).isFile() || !realpathSync(join(root, f)).startsWith(base)) wrong.push(`${f}: a link, not a file`); } catch { /* already reported as missing */ } }
   if (wrong.length) throw new Error(`Nothing was built.\n - ${wrong.join("\n - ")}\nIf a file is right, run with --list and have the change reviewed.`);
   for (const f of list.publish) { mkdirSync(dirname(join(out, f)), { recursive: true }); cpSync(join(root, f), join(out, f)); }
-  const walk = (d, b = "") => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name), `${b}${e.name}/`) : [`${b}${e.name}`]));
   if (walk(out).sort().join("\n") !== [...list.publish].sort().join("\n")) { rmSync(out, { recursive: true, force: true }); throw new Error("The built folder is not exactly the approved list."); }
   return list.publish;
 }

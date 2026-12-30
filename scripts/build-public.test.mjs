@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, problems, readList, tracked } from "./build-public.mjs";
+import { build, lostFiles, problems, readList, tracked } from "./build-public.mjs";
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), tmp = () => mkdtempSync(join(tmpdir(), "public-"));
 
 test("this repository matches its approved list exactly", () => assert.deepEqual(problems(tracked(), readList()), []));
@@ -31,4 +31,15 @@ test("everything the pages, styles and scripts use is on the list", () => {
     for (const p of [u.replace(/^\/+/, ""), posix.normalize(posix.join(posix.dirname(f), u))]) if (all.has(p) && !list.has(p) && !/^(functions|tests|docs|scripts|supabase|\.github)\/|\.md$/.test(p)) missing.push(`${f} -> ${p}`);
   }
   assert.deepEqual(missing, []);
+});
+test("NEGATIVE: a page that needs a file left off the list stops the build; so does an untracked server file, or a route that is a link", () => {
+  assert.deepEqual(lostFiles(ROOT, readList().publish), []);
+  const d = tmp(); try {
+    mkdirSync(join(d, "scripts"), { recursive: true }); mkdirSync(join(d, "functions")); for (const f of ["build-public.mjs", "deploy-guard.mjs"]) cpSync(join(ROOT, "scripts", f), join(d, "scripts", f));
+    writeFileSync(join(d, "index.html"), '<a href="/docs/brochure.pdf">x</a><img src="gone.png">'); writeFileSync(join(d, "functions/a.js"), "x"); symlinkSync("../README.md", join(d, "functions/b.js")); writeFileSync(join(d, "README.md"), "x");
+    writeFileSync(join(d, "scripts/public-files.json"), JSON.stringify({ publish: ["index.html"], routes: ["functions/a.js", "functions/b.js"] }));
+    execFileSync("git", ["init", "-q"], { cwd: d }); execFileSync("git", ["add", "-A"], { cwd: d }); writeFileSync(join(d, "functions/sneaked.js"), "x");
+    const o = spawnSync(process.execPath, ["scripts/build-public.mjs"], { cwd: d, env: { PATH: process.env.PATH }, encoding: "utf8" }); assert.equal(o.status, 1);
+    for (const w of [/brochure\.pdf, which would not/, /gone\.png, which would not/, /functions\/sneaked\.js: a server file nobody/, /functions\/b\.js: a link/]) assert.match(o.stderr, w);
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });
