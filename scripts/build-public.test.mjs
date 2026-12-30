@@ -1,19 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, existsSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, symlinkSync, mkdirSync, cpSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
-import { build, isPublic, tracked } from "./build-public.mjs";
-test("nothing internal is ever published", () => { for (const f of ["README.md", "CLAUDE.md", "docs/a.html", "docs/plan.md", "tests/x.js", "supabase/migrations/1.sql", ".env.example", ".github/workflows/a.yml", "security-access.json", "package.json", "notes.txt", "report.pdf", "data.csv", "assets/readme.md", "assets/x.js.map", "scripts/a.mjs", "vite.config.js", "wrangler.toml", "assets/.hidden/x.png"]) assert.equal(isPublic(f), false, f); });
-test("every page, and everything the pages and styles use, is in the published folder", () => {
-  const out = mkdtempSync(join(tmpdir(), "public-")); try {
-    const files = build(undefined, out), has = (p) => existsSync(join(out, p)) || existsSync(join(out, `${p}.html`)) || existsSync(join(out, p, "index.html"));
-    assert.deepEqual(tracked().filter((f) => f.endsWith(".html") && !/^(docs|tests?|supabase|scripts|functions|src)\//.test(f)).filter((f) => !files.includes(f)), []);
-    const missing = [];
-    for (const f of files.filter((x) => /\.(html|css)$/.test(x))) {
-      const text = readFileSync(join(out, f), "utf8"), re = f.endsWith(".css") ? /url\(["']?([^"')]+)/g : /(?:src|href|poster)="([^"]+)"/g;
-      for (const m of text.matchAll(re)) { const u = m[1].split(/[?#]/)[0]; if (!u || /^(https?:|\/\/|data:|mailto:|tel:|javascript:|blob:)/.test(u) || /[${}]/.test(u) || u.startsWith("/api/") || u.startsWith("/cdn-cgi/")) continue; let p; try { p = decodeURIComponent(u); } catch { p = u; } p = p.startsWith("/") ? p.slice(1) : posix.normalize(posix.join(posix.dirname(f), p)); if (p && p !== "." && !has(p) && existsSync(new URL(`../${p.split("/").map(encodeURIComponent).join("/")}`, import.meta.url))) missing.push(`${f} -> ${u}`); }
-    }
-    assert.deepEqual(missing, []); assert.ok(readdirSync(out).includes("index.html"));
-  } finally { rmSync(out, { recursive: true, force: true }); }
+import { fileURLToPath } from "node:url";
+import { build, problems, readList, tracked } from "./build-public.mjs";
+const ROOT = fileURLToPath(new URL("..", import.meta.url)), tmp = () => mkdtempSync(join(tmpdir(), "public-"));
+
+test("this repository matches its approved list exactly", () => assert.deepEqual(problems(tracked(), readList()), []));
+test("NEGATIVE: a new file of any kind stops the build until it is approved", () => {
+  for (const f of ["incident-report.html", "reports/audit.html", "private/customers.js", "engine/lexicon.js", "brain/rules.js", "server.js", "Docs/plan.html", "_worker.js", ".well-known/x.txt", "ads.txt", "assets/data.json", "assets/plan.pdf", "assets/new.js"]) assert.equal(problems([...tracked(), f], readList()).length, 1, f);
+});
+test("NEGATIVE: a new server route stops the build, whatever it is called", () => { for (const f of ["functions/api/test/send.js", "functions/api/temp-login.js", "functions/api/ordinary.js", "functions/api/x.ts"]) assert.match(problems([...tracked(), f], readList()).join(), /nobody has approved/); });
+test("NEGATIVE: approving an internal file by mistake is still refused", () => { for (const f of ["_worker.js", "docs/x.html", "tests/a.js", "README.md", "a/.env", "x.js.map", "supabase/a.sql", "functions/api/a.js"]) { const l = readList(); assert.match(problems([...tracked(), f], { ...l, publish: [...l.publish, f] }).join(), /may never be published/, f); } });
+test("NEGATIVE: a hosted build of an unlisted branch, or a link, publishes nothing", () => {
+  const d = tmp(); try {
+    assert.throws(() => build(undefined, join(d, "o"), { CF_PAGES: "1", CF_PAGES_BRANCH: "claude/anything" }), /Deployment refused/); assert.equal(existsSync(join(d, "o")), false);
+    const r = join(d, "r"); mkdirSync(join(r, "scripts"), { recursive: true }); for (const f of ["build-public.mjs", "deploy-guard.mjs"]) cpSync(join(ROOT, "scripts", f), join(r, "scripts", f));
+    writeFileSync(join(r, "index.html"), "x"); writeFileSync(join(r, "README.md"), "secret"); symlinkSync("README.md", join(r, "leak.png")); writeFileSync(join(r, "scripts/public-files.json"), JSON.stringify({ publish: ["index.html", "leak.png"], routes: [] }));
+    execFileSync("git", ["init", "-q"], { cwd: r }); execFileSync("git", ["add", "-A"], { cwd: r });
+    const o = spawnSync(process.execPath, ["scripts/build-public.mjs"], { cwd: r, env: { PATH: process.env.PATH }, encoding: "utf8" }); assert.equal(o.status, 1); assert.match(o.stderr, /leak\.png: a link/); assert.equal(existsSync(join(r, "public-site")), false);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+// Comments may name a server file or a document; no page can load one.
+test("everything the pages, styles and scripts use is on the list", () => {
+  const list = new Set(readList().publish), all = new Set(tracked()), missing = [];
+  for (const f of list) if (/\.(html|css|js)$/.test(f)) for (const m of readFileSync(join(ROOT, f), "utf8").matchAll(/["'(]((?:\.{0,2}\/)?[\w%./-]+\.(?:html|css|js|png|jpe?g|webp|svg|ico|gif|woff2?|mp4|webm|json|txt|pdf|webmanifest))(?:[?#][^"')]*)?["')]/g)) {
+    let u = m[1]; try { u = decodeURIComponent(u); } catch { /* as written */ }
+    for (const p of [u.replace(/^\/+/, ""), posix.normalize(posix.join(posix.dirname(f), u))]) if (all.has(p) && !list.has(p) && !/^(functions|tests|docs|scripts|supabase|\.github)\/|\.md$/.test(p)) missing.push(`${f} -> ${p}`);
+  }
+  assert.deepEqual(missing, []);
 });

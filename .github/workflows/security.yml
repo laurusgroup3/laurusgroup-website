@@ -22,3 +22,5 @@ jobs:
         run: node scripts/security-check.mjs
       - name: The check itself is proved by negative tests
         run: node --test scripts/security-check.test.mjs
+      - name: Only approved files and routes, and every regression test
+        run: node scripts/build-public.mjs && node --test scripts/*.test.mjs
