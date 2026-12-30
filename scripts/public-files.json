@@ -54,6 +54,9 @@
   "site.webmanifest",
   "sitemap.xml"
  ],
- "routes": [],
+ "routes": [
+  "functions/_middleware.js",
+  "functions/_shared/private-address.js"
+ ],
  "leaveOut": []
 }
