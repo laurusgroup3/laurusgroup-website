@@ -1,0 +1,4 @@
+{
+  "note": "The only branches Cloudflare Pages may build from this repository. Changed only with the owner's recorded approval. No wildcards.",
+  "branches": ["main"]
+}

@@ -1,0 +1,24 @@
+name: Security check
+
+# Enforced on every push and pull request. Never switched off or softened.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: No restricted content, source map or credential in this repository
+        run: node scripts/security-check.mjs
+      - name: The check itself is proved by negative tests
+        run: node --test scripts/security-check.test.mjs
